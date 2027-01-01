@@ -507,7 +507,7 @@ async function publica(){if(!PF||envia)return;const pico=$('pp').value,p=$('pr')
 $('db').addEventListener('change',e=>{if(e.target.id==='pi')escolhe(e.target.files[0])});$('db').addEventListener('input',e=>{if(e.target.id==='pr')mira()});$('db').addEventListener('submit',e=>{if(e.target.id==='pf'){e.preventDefault();publica()}});
 $('db').addEventListener('click',async e=>{const b=e.target.closest('[data-pd]');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Apagar mesmo?';return}b.disabled=true;try{await apagaF(FT.filter(x=>x.id===b.dataset.pd));pmsg='Apagado.';mkS=null;await fotos()}catch(_){pmsg='Não consegui apagar. Tente de novo.'}if(sk==='postar')sheet('postar')});
 setInterval(()=>{if(hojeBR()!==DIA0&&!envia)location.reload()},6e5);
-topo();if(ON&&SS)eu();fotos();pode().then(()=>{if(PODE)velhas();conto()});setInterval(conto,12e4);
+topo();if(ON&&SS)eu();fotos();pode().then(()=>{if(PODE)velhas();conto()});setInterval(conto,12e4);document.addEventListener('visibilitychange',conto);
 // boletim falado: frases montadas com a previsão da hora e lidas pela voz do aparelho
 const NVN=['iniciante','intermediário','avançado'],DEX=['norte','norte-nordeste','nordeste','leste-nordeste','leste','leste-sudeste','sudeste','sul-sudeste','sul','sul-sudoeste','sudoeste','oeste-sudoeste','oeste','oeste-noroeste','noroeste','norte-noroeste'],dex=d=>DEX[Math.round(d/22.5)%16];
 const EM={'Novo Campeche':'no','Riozinho':'no','Palanque':'no','Morro das Pedras':'no','Moçambique':'no','Santinho':'no','Matadeiro':'no','Ingleses':'nos','Açores':'nos','Naufragados':'nos'},em=n=>(EM[n]||'na')+' '+n;
