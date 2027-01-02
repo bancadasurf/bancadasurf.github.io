@@ -3,7 +3,7 @@
 import re,json,math,subprocess,pathlib,html,datetime,unicodedata,importlib.util
 R=pathlib.Path(__file__).resolve().parent.parent;U='https://bancadasurf.com.br/'
 m=importlib.util.spec_from_file_location('g',R/'ferramentas/modelo-guia.py');G=importlib.util.module_from_spec(m);m.loader.exec_module(G)
-src=(R/'index.html').read_text(encoding='utf-8')
+src=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>','',(R/'index.html').read_text(encoding='utf-8'))
 bloco=lambda a,b:src[src.index(a):src.index(b,src.index(a))]
 js=bloco('const SPOTS=','// câmeras: y =')+bloco('const LU=','// registro do dia')+bloco('const FX=','const LV=')
 js=("const M='';" if 'const M=' not in js else '')+js+';console.log(JSON.stringify({SPOTS,FX,CAMS}))'
@@ -59,6 +59,14 @@ def ld(nome,cam,desc,a=None,nome_s=''):
     g=[{'@type':'WebPage','@id':U+cam+'/','url':U+cam+'/','name':'Previsão de surf: '+nome,'description':desc,'inLanguage':'pt-BR','isPartOf':{'@type':'WebSite','name':'Bancada','url':U}},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Florianópolis','item':U},{'@type':'ListItem','position':2,'name':nome,'item':U+cam+'/'}]}]
     if a:g[0]['about']={'@type':'Beach','name':nome,'address':{'@type':'PostalAddress','addressLocality':G.CIDADE.get(nome_s,'Florianópolis'),'addressRegion':'SC','addressCountry':'BR'},'geo':{'@type':'GeoCoordinates','latitude':a[0],'longitude':a[1]}}
     return {'@context':'https://schema.org','@graph':g}
+SB='https://qajxuqkpbbvyunxpbacg.supabase.co'
+def trava(t):
+    """Trava de segurança: o navegador só roda o script da própria página (pela impressão digital dele) e só fala com os serviços da lista"""
+    import hashlib,base64
+    t=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n?','',t)
+    h=' '.join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()+"'" for x in re.findall(r'<script>(.*?)</script>',t,re.S));assert h
+    c="; ".join(["default-src 'self'",f"script-src 'self' {h} https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",f"img-src 'self' data: blob: https://tiles.maps.eox.at {SB}",f"media-src 'self' blob: {SB}",f"connect-src 'self' blob: data: {SB} https://marine-api.open-meteo.com https://api.met.no https://accounts.google.com/gsi/","frame-src https://www.youtube-nocookie.com https://www.deolhonomar.com.br https://www.instagram.com https://accounts.google.com/gsi/","object-src 'none'","base-uri 'self'","form-action 'self'"])
+    return t.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+c+'">',1)
 if __name__=='__main__':
     src=poe(src,guiafloripa());(R/'index.html').write_text(src,encoding='utf-8');urls=[''];cartoes=[('floripa','Previsão de surf em Florianópolis','Ondas, vento e maré em 23 praias')]
     for s in S:
@@ -67,6 +75,7 @@ if __name__=='__main__':
         pagina(s[0],c,f'Previsão de surf {em} hoje: ondas, vento e maré | Bancada',desc,f'Previsão de surf {em}',guia(s),ld(nome,c,desc,s[1:3],s[0]),c);urls.append(c+'/');cartoes.append((c,f'Previsão de surf {em}','Ondas, vento e maré'+('' if s[6].get('r') else ' em Floripa')))
     desc='Como está o mar no Campeche hoje: ondas, vento, maré e melhor hora para surfar em cinco picos, do Novo Campeche ao Morro das Pedras.'
     pagina('Palanque','campeche','Previsão de surf no Campeche hoje: ondas, vento e maré | Bancada',desc,'Previsão de surf no Campeche',guiacamp(),ld('Praia do Campeche','campeche',desc,[-27.6936,-48.4826]),'campeche','campeche');urls.append('campeche/');cartoes.append(('campeche','Previsão de surf no Campeche','Cinco picos, cada um com a sua nota'))
+    for f in [R/'index.html']+[R/u/'index.html' for u in urls if u]:f.write_text(trava(f.read_text(encoding='utf-8')),encoding='utf-8')
     hoje=datetime.date.today().isoformat()
     (R/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{U}{u}</loc><lastmod>{hoje}</lastmod></url>\n' for u in urls+['privacidade.html'])+'</urlset>\n',encoding='utf-8')
     (R/'ferramentas/cartoes.json').write_text(json.dumps(cartoes,ensure_ascii=False,indent=0),encoding='utf-8');print(len(urls),'páginas')
