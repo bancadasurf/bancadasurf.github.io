@@ -25,6 +25,7 @@ link=lambda s,x='':f'<a href="{U}{slug(s)}/">{e(s)}{x}</a>'
 def chips(s,n=6):return '<nav class="pl" aria-label="Praias perto">'+''.join(link(o[0],f"<small>{km(s,o):.1f}".replace('.',',')+' km</small>') for o in sorted((o for o in S if o[0]!=s[0]),key=lambda o:km(s,o))[:n])+f'<a href="{U}">Todas as praias</a></nav>'
 LV=['iniciante','intermediário','avançado']
 def camera(s):
+    if s[6].get('r'):return 'Ainda não temos câmera desta praia. Quem está lá pode contar como está o mar em <b>Como tá aí?</b>, no alto desta página.'
     c=[c for c in CAMS.values() if c['n']==s[0] and not c.get('p')]
     if c:return f'Tem câmera ao vivo e grátis {G.NOMES[s[0]][0]}. Ela fica na aba <b>Ao vivo</b>, aqui em cima.'
     if any(c['n']==s[0] for c in CAMS.values()):return 'Aqui só existe câmera paga. Na aba <b>Ao vivo</b> você abre a câmera grátis mais perto.'
@@ -42,7 +43,7 @@ def guiacamp():
 {''.join(f"<h3>{link(s[0])}</h3><p>{e(s[6]['n'])} Nível mínimo: {LV[s[6].get('lv',0)]}.</p>" for s in c)}
 <h3>Qual pico escolher hoje?</h3><p>Troque o pico no alto da página ou abra a aba <b>Praias</b>, que mostra os cinco lado a lado com a nota de cada um.</p><nav class="pl" aria-label="Mais praias">{link('Joaquina')}{link('Armação')}{link('Matadeiro')}<a href="{U}">Todas as praias</a></nav></section>'''
 def guiafloripa():
-    lis=''.join(f'<h3>{t}</h3><nav class="pl" aria-label="{t}">'+(f'<a href="{U}campeche/">Campeche</a>' if k=='sul' else '')+''.join(link(n) for n in G.REGIAO[k])+'</nav>' for k,t in (('sul','Sul da ilha'),('leste','Leste da ilha'),('norte','Norte da ilha')))
+    lis=''.join(f'<h3>{t}</h3><nav class="pl" aria-label="{t}">'+(f'<a href="{U}campeche/">Campeche</a>' if k=='sul' else '')+''.join(link(n) for n in G.REGIAO[k])+'</nav>' for k,t in (('sul','Sul da ilha'),('leste','Leste da ilha'),('norte','Norte da ilha'),('litoral','Litoral sul, fora da ilha')))
     return f'''<section id="guiap"><h2>Previsão do mar e das ondas em Floripa</h2><p>Aqui você vê como está o mar em Florianópolis hoje e nos próximos dias: tamanho das ondas na praia, vento, período, maré e temperatura da água. Cada praia tem a sua previsão, porque o mesmo swell chega de um jeito na Joaquina e de outro no Campeche ou na Barra da Lagoa. Escolha a sua:</p>{lis}</section>'''
 def pagina(pico,caminho,titulo,desc,h1,corpo,ld,og,area=''):
     t=src.replace('data-pico=""',f'data-pico="{e(pico)}"'+(f' data-area="{area}"' if area else ''))
@@ -54,16 +55,16 @@ def pagina(pico,caminho,titulo,desc,h1,corpo,ld,og,area=''):
     t=re.sub(r'<h1 id="h1">.*?</h1>',f'<h1 id="h1">{e(h1)}</h1>',t,count=1);t=poe(t,corpo);assert t.count(h1)>=1 and '<base' in t
     d=R/caminho;d.mkdir(exist_ok=True);(d/'index.html').write_text(t,encoding='utf-8')
 def poe(t,corpo):return re.sub(r'(?:<!--GUIA-->|<section id="guiap">.*?</section><!--/GUIA-->)',lambda _:corpo+'<!--/GUIA-->',t,count=1,flags=re.S)
-def ld(nome,cam,desc,a=None):
+def ld(nome,cam,desc,a=None,nome_s=''):
     g=[{'@type':'WebPage','@id':U+cam+'/','url':U+cam+'/','name':'Previsão de surf: '+nome,'description':desc,'inLanguage':'pt-BR','isPartOf':{'@type':'WebSite','name':'Bancada','url':U}},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Florianópolis','item':U},{'@type':'ListItem','position':2,'name':nome,'item':U+cam+'/'}]}]
-    if a:g[0]['about']={'@type':'Beach','name':nome,'address':{'@type':'PostalAddress','addressLocality':'Florianópolis','addressRegion':'SC','addressCountry':'BR'},'geo':{'@type':'GeoCoordinates','latitude':a[0],'longitude':a[1]}}
+    if a:g[0]['about']={'@type':'Beach','name':nome,'address':{'@type':'PostalAddress','addressLocality':G.CIDADE.get(nome_s,'Florianópolis'),'addressRegion':'SC','addressCountry':'BR'},'geo':{'@type':'GeoCoordinates','latitude':a[0],'longitude':a[1]}}
     return {'@context':'https://schema.org','@graph':g}
 if __name__=='__main__':
-    src=poe(src,guiafloripa());(R/'index.html').write_text(src,encoding='utf-8');urls=[''];cartoes=[('floripa','Previsão de surf em Florianópolis','Ondas, vento e maré em 19 praias')]
+    src=poe(src,guiafloripa());(R/'index.html').write_text(src,encoding='utf-8');urls=[''];cartoes=[('floripa','Previsão de surf em Florianópolis','Ondas, vento e maré em 23 praias')]
     for s in S:
         em,nome=G.NOMES[s[0]];c=slug(s[0]);free=any(k['n']==s[0] and not k.get('p') for k in CAMS.values())
         desc=f'Como está o mar {em} hoje: tamanho das ondas, vento, maré e melhor hora para surfar, hora a hora e nos próximos dias.'+(' Com câmera ao vivo.' if free else '')
-        pagina(s[0],c,f'Previsão de surf {em} hoje: ondas, vento e maré | Bancada',desc,f'Previsão de surf {em}',guia(s),ld(nome,c,desc,s[1:3]),c);urls.append(c+'/');cartoes.append((c,f'Previsão de surf {em}','Ondas, vento e maré em Floripa'))
+        pagina(s[0],c,f'Previsão de surf {em} hoje: ondas, vento e maré | Bancada',desc,f'Previsão de surf {em}',guia(s),ld(nome,c,desc,s[1:3],s[0]),c);urls.append(c+'/');cartoes.append((c,f'Previsão de surf {em}','Ondas, vento e maré'+('' if s[6].get('r') else ' em Floripa')))
     desc='Como está o mar no Campeche hoje: ondas, vento, maré e melhor hora para surfar em cinco picos, do Novo Campeche ao Morro das Pedras.'
     pagina('Palanque','campeche','Previsão de surf no Campeche hoje: ondas, vento e maré | Bancada',desc,'Previsão de surf no Campeche',guiacamp(),ld('Praia do Campeche','campeche',desc,[-27.6936,-48.4826]),'campeche','campeche');urls.append('campeche/');cartoes.append(('campeche','Previsão de surf no Campeche','Cinco picos, cada um com a sua nota'))
     hoje=datetime.date.today().isoformat()

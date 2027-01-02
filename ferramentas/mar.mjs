@@ -18,7 +18,11 @@ const SPOTS=[
 ['Lagoinha do Leste',-27.7758,-48.4879,125,.9,'',{lv:1,n:'Segura mar grande e é pesada. Trilha de uns 40 minutos: não vá sozinho.'}],
 ['Açores',-27.7826,-48.524,165,1,'',{lv:1,n:'Olha para o sul e fica lisa com vento norte. A onda costuma fechar.'}],
 ['Solidão',-27.793,-48.534,155,1,'',{lv:1,n:'Quase sempre calma e pesada quando entra mar. Atenção às pedras do costão.'}],
-['Naufragados',-27.834,-48.565,170,1,'',{lv:2,n:'Tubos rápidos e pesados. Só se chega de barco ou por trilha de uns 40 minutos.'}]].map(s=>(s[6]=s[6]||{},s));
+['Naufragados',-27.834,-48.565,170,1,'',{lv:2,n:'Tubos rápidos e pesados. Só se chega de barco ou por trilha de uns 40 minutos.'}],
+['Guarda do Embaú',-27.907,-48.585,125,1,'',{r:1,lv:1,n:'Fica em Palhoça. Esquerdas junto ao costão, perto da boca do rio, e algumas direitas. Cuidado com a corrente do rio na maré seca, pior depois de muita chuva.'}],
+['Silveira',-28.04,-48.606,105,1,'',{r:1,lv:2,n:'Fica em Garopaba. Direita longa e forte, que corre ao lado do costão. A entrada na onda é difícil e perto das pedras. Costuma ter muita gente.'}],
+['Ferrugem',-28.078,-48.628,112,1,'',{r:1,lv:1,n:'Fica em Garopaba. Uma das mais constantes da região, com direitas e esquerdas em fundo de areia.'}],
+['Praia do Rosa',-28.13,-48.64,98,1,'',{r:1,lv:1,n:'Fica em Imbituba. Praia aberta, com direitas e esquerdas em fundo de areia.'}]].map(s=>(s[6]=s[6]||{},s));
 
 const LV=[[.4,.9],[.7,1.5],[1.2,3]];
 const R=Math.PI/180,cl=(x,a,b)=>Math.max(a,Math.min(b,x));let D={},st={level:1,meas:1,cal:{}};

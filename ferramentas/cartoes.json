@@ -2,7 +2,7 @@
 [
 "floripa",
 "Previsão de surf em Florianópolis",
-"Ondas, vento e maré em 19 praias"
+"Ondas, vento e maré em 23 praias"
 ],
 [
 "novo-campeche",
@@ -98,6 +98,26 @@
 "naufragados",
 "Previsão de surf em Naufragados",
 "Ondas, vento e maré em Floripa"
+],
+[
+"guarda-do-embau",
+"Previsão de surf na Guarda do Embaú",
+"Ondas, vento e maré"
+],
+[
+"silveira",
+"Previsão de surf na Silveira",
+"Ondas, vento e maré"
+],
+[
+"ferrugem",
+"Previsão de surf na Ferrugem",
+"Ondas, vento e maré"
+],
+[
+"praia-do-rosa",
+"Previsão de surf na Praia do Rosa",
+"Ondas, vento e maré"
 ],
 [
 "campeche",
