@@ -27,8 +27,8 @@ LV=['iniciante','intermediário','avançado']
 def camera(s):
     c=[c for c in CAMS.values() if c['n']==s[0] and not c.get('p')]
     if c:return f'Tem câmera ao vivo e grátis {G.NOMES[s[0]][0]}. Ela fica na aba <b>Ao vivo</b>, aqui em cima.'
-    if any(c['n']==s[0] for c in CAMS.values()):return 'Aqui só existe câmera paga. Na aba <b>Ao vivo</b> passa uma câmera grátis de outra praia, para você ter uma ideia do mar.'
-    return 'Ainda não há câmera grátis nesta praia. Na aba <b>Ao vivo</b> passa uma câmera grátis de outro ponto da ilha, para você ter uma ideia do mar.'
+    if any(c['n']==s[0] for c in CAMS.values()):return 'Aqui só existe câmera paga. Na aba <b>Ao vivo</b> você abre a câmera grátis mais perto.'
+    return 'Ainda não há câmera grátis nesta praia. Na aba <b>Ao vivo</b> você abre a câmera grátis mais perto.'
 def guia(s):
     n,(em,_)=s[0],G.NOMES[s[0]];x=(FX.get(n) or [])+['']*4;lv=s[6].get('lv',0)
     f=[('Ondulação boa',rumos(x[0]).capitalize()),('Vento bom',rumos(x[1]).capitalize()),('Tamanho',x[2]),('Maré e fundo',x[3]),('Nível mínimo',LV[lv].capitalize()),('A praia olha para',olha(s[3]).capitalize())]
