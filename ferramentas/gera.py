@@ -65,7 +65,7 @@ def trava(t):
     import hashlib,base64
     t=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n?','',t)
     h=' '.join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()+"'" for x in re.findall(r'<script>(.*?)</script>',t,re.S));assert h
-    c="; ".join(["default-src 'self'",f"script-src 'self' {h} https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",f"img-src 'self' data: blob: https://tiles.maps.eox.at {SB}",f"media-src 'self' blob: {SB}",f"connect-src 'self' blob: data: {SB} https://marine-api.open-meteo.com https://api.met.no https://accounts.google.com/gsi/","frame-src https://www.youtube-nocookie.com https://www.deolhonomar.com.br https://www.instagram.com https://accounts.google.com/gsi/","object-src 'none'","base-uri 'self'","form-action 'self'"])
+    c="; ".join(["default-src 'self'",f"script-src 'self' {h} https://accounts.google.com/gsi/client","style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",f"img-src 'self' data: blob: https://tiles.maps.eox.at {SB}",f"media-src 'self' blob: {SB}",f"connect-src 'self' blob: data: {SB} https://marine-api.open-meteo.com https://api.met.no https://accounts.google.com/gsi/","frame-src https://www.youtube-nocookie.com https://www.deolhonomar.com.br https://accounts.google.com/gsi/","object-src 'none'","base-uri 'self'","form-action 'self'"])
     return t.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+c+'">',1)
 if __name__=='__main__':
     src=poe(src,guiafloripa());(R/'index.html').write_text(src,encoding='utf-8');urls=[''];cartoes=[('floripa','Previsão de surf em Florianópolis','Ondas, vento e maré em 23 praias')]
